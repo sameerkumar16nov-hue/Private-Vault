@@ -1,0 +1,3550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Private Vault" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Private Vault — Encrypted Privacy Folder</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-soft: #0f172a;
+      --card: rgba(17, 25, 45, 0.88);
+      --card-solid: #11192d;
+      --card-hover: #18233d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-2: #4f46e5;
+      --accent: #22d3ee;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow: 0 28px 70px rgba(2, 6, 23, 0.65);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.light {
+      --bg: #eef2f7;
+      --bg-soft: #e2e8f0;
+      --card: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --card-hover: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth / Faceplate Screens */
+    .auth-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(600px circle at 12% 14%, rgba(99, 102, 241, 0.28), transparent 55%),
+        radial-gradient(520px circle at 88% 82%, rgba(34, 211, 238, 0.18), transparent 55%),
+        radial-gradient(380px circle at 50% 0%, rgba(129, 140, 248, 0.12), transparent 60%),
+        var(--bg);
+    }
+
+    .auth-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+    }
+
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 452px;
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-top-color: rgba(255, 255, 255, 0.2);
+      border-radius: 28px;
+      padding: 32px 26px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    body.light .auth-card {
+      border-top-color: rgba(255, 255, 255, 0.95);
+    }
+
+    .auth-top-row {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+    }
+
+    .brand-halo {
+      width: 82px;
+      height: 82px;
+      border-radius: 26px;
+      margin: 0 auto 18px;
+      padding: 7px;
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.24), rgba(34, 211, 238, 0.14));
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      box-shadow: 0 18px 36px rgba(79, 70, 229, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-mark {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 52%, var(--accent) 100%);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .auth-eyebrow {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    body.light .auth-eyebrow {
+      color: var(--primary);
+    }
+
+    .auth-title {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 1.62rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-subtitle {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+    }
+
+    .trust-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 22px;
+    }
+
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border);
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .trust-pill svg {
+      color: var(--success);
+      flex-shrink: 0;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 7px;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-lead-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .input {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 44px 11px 40px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .input.no-lead {
+      padding-left: 14px;
+    }
+
+    .input.no-icon {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .eye-btn:hover {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+    }
+
+    /* Strength Meter */
+    .strength-wrap {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .strength-bars {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .strength-seg {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      transition: background 0.25s;
+    }
+
+    .strength-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      min-width: 68px;
+      text-align: right;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 11px 18px;
+      border-radius: 13px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      transition: transform 0.12s, filter 0.18s, background 0.18s, box-shadow 0.18s, opacity 0.18s;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 14px 30px rgba(79, 70, 229, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-full { width: 100%; }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    .auth-note {
+      margin-top: 16px;
+      padding: 12px 13px;
+      border-radius: 13px;
+      background: rgba(99, 102, 241, 0.09);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      line-height: 1.45;
+    }
+
+    .auth-error {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      color: #fca5a5;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    body.light .auth-error {
+      color: #b91c1c;
+    }
+
+    .hint-toggle {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.83rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    body.light .hint-toggle {
+      color: var(--primary);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 12px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Main App Layout */
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(700px circle at 0% 0%, rgba(99, 102, 241, 0.08), transparent 45%),
+        radial-gradient(600px circle at 100% 100%, rgba(34, 211, 238, 0.06), transparent 45%),
+        var(--bg);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(7, 11, 20, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    body.light .topbar {
+      background: rgba(238, 242, 247, 0.86);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .mini-logo {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+    }
+
+    .app-name {
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .app-body {
+      flex: 1;
+      display: flex;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Sidebar (Tablet/Desktop) */
+    .sidebar {
+      display: none;
+      width: 248px;
+      flex-shrink: 0;
+      padding: 20px 14px;
+      border-right: 1px solid var(--border);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-item:hover {
+      background: var(--card-solid);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    body.light .nav-item.active {
+      color: var(--primary);
+    }
+
+    .count-pill {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .storage-box {
+      margin-top: 22px;
+      padding: 15px;
+      border-radius: 16px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+    }
+
+    .storage-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .storage-meta {
+      margin-top: 8px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 18px 16px 96px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 14px 8px 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      font-size: 0.91rem;
+    }
+
+    .select-input {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      font-size: 0.87rem;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 14px;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .stat-card:hover {
+      border-color: rgba(99, 102, 241, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(99, 102, 241, 0.36);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(34, 211, 238, 0.04));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .dropzone.dragover {
+      background: rgba(99, 102, 241, 0.18);
+      border-color: var(--accent);
+    }
+
+    .dropzone-text {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      font-size: 0.92rem;
+    }
+
+    .dropzone-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Upload Progress Bar */
+    .upload-banner {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--card-solid);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .upload-banner-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    /* File Grid */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .file-grid.list-view {
+      grid-template-columns: 1fr;
+    }
+
+    .file-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+
+    .file-card:hover {
+      border-color: rgba(99, 102, 241, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(2, 6, 23, 0.25);
+    }
+
+    .file-thumb {
+      aspect-ratio: 4 / 3;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .file-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .ext-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    body.light .ext-badge {
+      color: var(--primary);
+    }
+
+    .type-chip {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(2, 6, 23, 0.68);
+      color: #fff;
+      font-size: 0.69rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    .fav-chip {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.62);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .fav-chip.active {
+      color: #fbbf24;
+    }
+
+    .file-info {
+      padding: 11px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 0.89rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .file-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .file-actions button {
+      flex: 1;
+      min-height: 32px;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+
+    .file-actions button:hover {
+      color: var(--text);
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .file-actions button.del:hover {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    /* List View Adjustments */
+    .file-grid.list-view .file-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 9px;
+      gap: 12px;
+    }
+
+    .file-grid.list-view .file-thumb {
+      width: 68px;
+      height: 54px;
+      aspect-ratio: auto;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .file-grid.list-view .type-chip,
+    .file-grid.list-view .fav-chip {
+      display: none;
+    }
+
+    .file-grid.list-view .file-info {
+      flex: 1;
+      padding: 0;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .file-grid.list-view .file-text-col {
+      min-width: 140px;
+      flex: 1;
+    }
+
+    .file-grid.list-view .file-actions {
+      flex: 0 0 auto;
+    }
+
+    .file-grid.list-view .file-actions button {
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+    }
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      margin: 0 auto 14px;
+      background: rgba(99, 102, 241, 0.14);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Settings View */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .settings-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      padding: 20px;
+    }
+
+    .settings-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.03rem;
+    }
+
+    .settings-card p {
+      margin: 0 0 14px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .setting-row:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: rgba(7, 11, 20, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    body.light .bottom-nav {
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 10px;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--accent);
+    }
+
+    body.light .bottom-nav-btn.active {
+      color: var(--primary);
+    }
+
+    /* Floating Action Button (Mobile) */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 76px;
+      z-index: 31;
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.48);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 450px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Preview Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(2, 6, 23, 0.96);
+      display: flex;
+      flex-direction: column;
+      color: #fff;
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .lightbox-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 75dvh;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .lightbox-stage video {
+      max-width: 100%;
+      max-height: 75dvh;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    .lightbox-stage iframe {
+      width: 100%;
+      max-width: 900px;
+      height: 74dvh;
+      border: none;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .lightbox-file-card {
+      background: #11192d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-nav.prev { left: 12px; }
+    .lightbox-nav.next { right: 12px; }
+
+    .lightbox-bottom {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.success { border-color: rgba(16, 185, 129, 0.5); }
+    .toast.error { border-color: rgba(239, 68, 68, 0.55); }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-flex;
+      width: 48px;
+      height: 27px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      border: 1px solid var(--border);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 21px;
+      height: 21px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease;
+    }
+    .switch input:checked + .switch-slider {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-color: transparent;
+    }
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(21px);
+    }
+
+    /* Fingerprint Unlock Button */
+    .bio-btn {
+      margin-top: 12px;
+      width: 100%;
+      min-height: 48px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(99, 102, 241, 0.16));
+      border: 1px solid rgba(34, 211, 238, 0.36);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.93rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+    }
+    .bio-btn:hover {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(99, 102, 241, 0.24));
+      border-color: var(--accent);
+    }
+    .bio-btn:active {
+      transform: scale(0.985);
+    }
+    .bio-btn svg {
+      color: var(--accent);
+    }
+    body.light .bio-btn svg {
+      color: var(--primary);
+    }
+
+    .instant-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    body.light .instant-badge {
+      color: #047857;
+    }
+
+    .file-actions button.restore:hover {
+      color: var(--accent);
+      border-color: rgba(34, 211, 238, 0.5);
+    }
+    body.light .file-actions button.restore:hover {
+      color: var(--primary);
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+
+    .modal-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .modal-check-row input {
+      margin-top: 2px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Responsive breakpoints */
+    @media (min-width: 640px) {
+      .file-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .settings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 768px) {
+      .sidebar { display: block; }
+      .bottom-nav, .fab { display: none; }
+      .main { padding: 22px 24px 36px; }
+    }
+
+    @media (min-width: 1024px) {
+      .file-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hide-xs { display: none; }
+      .auth-card { padding: 28px 20px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Hidden file inputs -->
+  <input id="file-input" type="file" multiple class="hidden" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,.mp3,.wav,*/*" />
+  <input id="backup-import-input" type="file" accept=".pvault,.json" class="hidden" />
+
+  <!-- AUTH SCREEN: SETUP -->
+  <section id="setup-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-top-row">
+        <button id="setup-theme-btn" type="button" class="icon-btn" style="width:36px;height:36px;border-radius:10px" title="Toggle theme" aria-label="Toggle dark or light theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+
+      <div class="brand-halo" aria-hidden="true">
+        <div class="brand-mark">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="auth-eyebrow">Private Vault</div>
+      <h1 class="auth-title">Create Your Vault</h1>
+      <p class="auth-subtitle">Set a master password to lock your photos, videos, and files with end-to-end local encryption.</p>
+
+      <div class="trust-strip" aria-label="Security features">
+        <span class="trust-pill">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          AES-256-GCM
+        </span>
+        <span class="trust-pill">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          On-Device Only
+        </span>
+        <span class="trust-pill">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Offline Ready
+        </span>
+      </div>
+
+      <form id="setup-form" novalidate>
+        <div class="field">
+          <label for="setup-password">
+            <span>Master Password / PIN</span>
+            <span style="font-weight:500;font-size:0.75rem">Min. 4 characters</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-lead-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input id="setup-password" class="input" type="password" placeholder="Create a strong password" autocomplete="new-password" required />
+            <button type="button" class="eye-btn" data-toggle-pw="setup-password" aria-label="Show or hide password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div id="strength-wrap" class="strength-wrap hidden">
+            <div class="strength-bars">
+              <div id="str-1" class="strength-seg"></div>
+              <div id="str-2" class="strength-seg"></div>
+              <div id="str-3" class="strength-seg"></div>
+              <div id="str-4" class="strength-seg"></div>
+            </div>
+            <span id="strength-label" class="strength-label">Weak</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="setup-confirm">Confirm Password</label>
+          <div class="input-wrap">
+            <span class="input-lead-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <input id="setup-confirm" class="input" type="password" placeholder="Re-enter your password" autocomplete="new-password" required />
+            <button type="button" class="eye-btn" data-toggle-pw="setup-confirm" aria-label="Show or hide password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="setup-hint">Password Hint <span style="font-weight:500;font-size:0.75rem">(Optional)</span></label>
+          <div class="input-wrap">
+            <span class="input-lead-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <input id="setup-hint" class="input" style="padding-right:14px" type="text" maxlength="80" placeholder="A short clue to help you remember" />
+          </div>
+        </div>
+
+        <button id="setup-submit-btn" type="submit" class="btn btn-primary btn-full">
+          Create &amp; Secure Vault
+        </button>
+
+        <p id="setup-error" class="auth-error hidden"></p>
+      </form>
+
+      <div class="auth-divider">or restore an existing vault</div>
+      <button type="button" id="setup-import-btn" class="btn btn-secondary btn-full btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import Backup File (.pvault)
+      </button>
+
+      <div class="auth-note">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px;color:#22d3ee"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Your password is never stored and no data leaves your device. Keep it safe—forgotten passwords cannot be recovered.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH SCREEN: UNLOCK -->
+  <section id="unlock-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-top-row">
+        <button id="unlock-theme-btn" type="button" class="icon-btn" style="width:36px;height:36px;border-radius:10px" title="Toggle theme" aria-label="Toggle dark or light theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+
+      <div class="brand-halo" aria-hidden="true">
+        <div class="brand-mark">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="auth-eyebrow">Protected Folder</div>
+      <h1 class="auth-title">Vault is Locked</h1>
+      <p class="auth-subtitle">Enter your master password to unlock your private photos, videos, and files.</p>
+
+      <form id="unlock-form" novalidate>
+        <div class="field">
+          <label for="unlock-password">Master Password / PIN</label>
+          <div class="input-wrap">
+            <span class="input-lead-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input id="unlock-password" class="input" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="eye-btn" data-toggle-pw="unlock-password" aria-label="Show or hide password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="unlock-submit-btn" type="submit" class="btn btn-primary btn-full">
+          Unlock Vault
+        </button>
+
+        <button id="bio-unlock-btn" type="button" class="bio-btn hidden">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/>
+            <path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>
+            <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+            <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+            <path d="M2 16h.01"/>
+            <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+            <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>
+          </svg>
+          Unlock with Fingerprint
+        </button>
+
+        <p id="unlock-error" class="auth-error hidden"></p>
+      </form>
+
+      <div style="text-align:center">
+        <button id="show-hint-btn" type="button" class="hint-toggle hidden">Show password hint</button>
+        <p id="hint-text" class="auth-subtitle hidden" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="auth-note" style="margin-top:20px;justify-content:center;align-items:center;flex-direction:column;gap:6px;text-align:center">
+        <span style="display:inline-flex;align-items:center;gap:6px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#10b981;flex-shrink:0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          AES-256 encrypted locally on this device
+        </span>
+        <span id="unlock-instant-badge" class="instant-badge">Instant Lock Active</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="mini-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="app-name">Private Vault</div>
+          <div class="app-badge">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+            AES-256 Secured
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="top-add-btn" type="button" class="btn btn-primary btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="hide-xs">Add</span>
+        </button>
+        <button id="theme-btn" type="button" class="icon-btn" title="Toggle theme" aria-label="Toggle dark or light theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="lock-btn" type="button" class="btn btn-secondary btn-sm" title="Lock vault">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="hide-xs">Lock</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar" aria-label="Folder navigation">
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" data-tab="all">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              All Files
+            </span>
+            <span id="nav-count-all" class="count-pill">0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="photo">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Photos
+            </span>
+            <span id="nav-count-photo" class="count-pill">0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="video">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              Videos
+            </span>
+            <span id="nav-count-video" class="count-pill">0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="file">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Documents &amp; Files
+            </span>
+            <span id="nav-count-file" class="count-pill">0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="fav">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Favorites
+            </span>
+            <span id="nav-count-fav" class="count-pill">0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="settings">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Settings &amp; Backup
+            </span>
+          </button>
+        </nav>
+
+        <div class="storage-box">
+          <div class="storage-title">
+            <span>Local Storage</span>
+            <span id="storage-used-label">0 KB</span>
+          </div>
+          <div class="progress-track">
+            <div id="storage-bar" class="progress-fill"></div>
+          </div>
+          <div id="storage-meta" class="storage-meta">0 encrypted items</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- Files View -->
+        <section id="files-view">
+          <div class="stats-strip">
+            <button type="button" class="stat-card" data-tab="all">
+              <div class="stat-label">Total Items</div>
+              <div id="stat-all" class="stat-val">0</div>
+            </button>
+            <button type="button" class="stat-card" data-tab="photo">
+              <div class="stat-label">Photos</div>
+              <div id="stat-photo" class="stat-val">0</div>
+            </button>
+            <button type="button" class="stat-card" data-tab="video">
+              <div class="stat-label">Videos</div>
+              <div id="stat-video" class="stat-val">0</div>
+            </button>
+            <button type="button" class="stat-card" data-tab="file">
+              <div class="stat-label">Files</div>
+              <div id="stat-file" class="stat-val">0</div>
+            </button>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <div class="dropzone-text">
+              <div style="width:42px;height:42px;border-radius:12px;background:rgba(99,102,241,0.18);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div>
+                <strong>Lock Photos, Videos &amp; Files</strong>
+                <div class="dropzone-sub">Choose files or drag &amp; drop here — everything is encrypted locally</div>
+              </div>
+            </div>
+            <button id="dropzone-btn" type="button" class="btn btn-primary btn-sm">Choose Files</button>
+          </div>
+
+          <div id="upload-banner" class="upload-banner hidden">
+            <div class="upload-banner-top">
+              <span id="upload-status-text">Encrypting and saving…</span>
+              <span id="upload-pct-text">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="upload-bar" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="search-input" class="search-input" type="search" placeholder="Search by file name…" />
+            </div>
+
+            <select id="sort-select" class="select-input" aria-label="Sort files">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="name">Name (A-Z)</option>
+              <option value="size">Largest first</option>
+            </select>
+
+            <button id="view-toggle-btn" type="button" class="icon-btn" title="Toggle grid or list view" aria-label="Toggle grid or list view">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div id="file-grid" class="file-grid"></div>
+
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3 style="margin:0 0 6px">No files here yet</h3>
+            <p id="empty-msg" style="margin:0 0 18px;color:var(--text-muted);font-size:0.9rem">
+              Add photos, videos, or private documents from your phone or tablet to lock them securely.
+            </p>
+            <button id="empty-add-btn" type="button" class="btn btn-primary btn-sm">Add Your First File</button>
+          </div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="settings-view" class="hidden">
+          <h2 style="margin:0 0 14px;font-size:1.25rem">Settings, Security &amp; Backup</h2>
+          <div class="settings-grid">
+            <div class="settings-card">
+              <h3>Change Master Password</h3>
+              <p>Your new password applies instantly — all encrypted files stay safe and untouched.</p>
+              <form id="change-pw-form" novalidate>
+                <div class="field">
+                  <label for="old-pw">Current Password</label>
+                  <input id="old-pw" class="input no-icon" type="password" placeholder="Enter current password" required />
+                </div>
+                <div class="field">
+                  <label for="new-pw">New Password (min. 4 characters)</label>
+                  <input id="new-pw" class="input no-icon" type="password" placeholder="Enter new password" required />
+                </div>
+                <div class="field">
+                  <label for="new-pw-hint">New Hint (optional)</label>
+                  <input id="new-pw-hint" class="input no-icon" type="text" maxlength="80" placeholder="Clue to remember your password" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+              </form>
+            </div>
+
+            <div class="settings-card">
+              <h3>Biometrics, Auto-Lock &amp; Security</h3>
+              <p>Use fingerprint unlock and lock instantly the moment you leave the app.</p>
+              <div class="setting-row">
+                <div>
+                  <div style="font-size:0.91rem;font-weight:600">Fingerprint / Biometric Unlock</div>
+                  <div id="bio-status-text" style="font-size:0.78rem;color:var(--text-muted)">Off — password required</div>
+                </div>
+                <label class="switch" aria-label="Toggle fingerprint unlock">
+                  <input id="bio-toggle" type="checkbox" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div style="font-size:0.91rem;font-weight:600">Lock Instantly on App Switch</div>
+                  <div style="font-size:0.78rem;color:var(--text-muted)">Locks immediately when minimized or tab is hidden</div>
+                </div>
+                <label class="switch" aria-label="Toggle instant lock on app switch">
+                  <input id="instant-lock-toggle" type="checkbox" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <span style="font-size:0.91rem;font-weight:600">Inactivity Auto-Lock Timer</span>
+                <select id="autolock-select" class="select-input">
+                  <option value="1">1 minute</option>
+                  <option value="5">5 minutes</option>
+                  <option value="15">15 minutes</option>
+                  <option value="0">Off (manual / app switch)</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <span style="font-size:0.91rem;font-weight:600">Appearance</span>
+                <button id="settings-theme-btn" type="button" class="btn btn-secondary btn-sm">Switch Dark / Light</button>
+              </div>
+              <div class="setting-row">
+                <span style="font-size:0.91rem;font-weight:600">Storage Used</span>
+                <span id="settings-storage-info" style="font-size:0.86rem;color:var(--text-muted)">0 KB</span>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3>Phone &amp; Tablet Backup Sync</h3>
+              <p>Export your entire encrypted vault as a single <code>.pvault</code> file and import it on another phone or tablet.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button id="export-backup-btn" type="button" class="btn btn-primary btn-sm">Download Encrypted Backup</button>
+                <button id="import-backup-btn" type="button" class="btn btn-secondary btn-sm">Import Backup</button>
+              </div>
+              <p style="margin:12px 0 0;font-size:0.79rem">Tip: On Android Chrome tap ⋮ → “Add to Home screen”, or on iPad/iPhone Safari tap Share → “Add to Home Screen” to use it like a native app.</p>
+            </div>
+
+            <div class="settings-card" style="border-color:rgba(239,68,68,0.28)">
+              <h3 style="color:var(--danger)">Reset Vault</h3>
+              <p>Warning: This permanently deletes all encrypted photos, videos, files, and settings stored on this device.</p>
+              <button id="wipe-vault-btn" type="button" class="btn btn-danger-soft btn-sm">Erase Entire Vault</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile FAB -->
+    <button id="fab-add-btn" type="button" class="fab" aria-label="Add files">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button type="button" class="bottom-nav-btn active" data-tab="all">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        All
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="photo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Photos
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="video">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        Videos
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="file">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Files
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </nav>
+  </div>
+
+  <!-- Generic Confirm / Input Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modal-title">Confirm</h3>
+      <p id="modal-body"></p>
+      <div id="modal-input-wrap" class="field hidden">
+        <input id="modal-input" class="input no-icon" type="text" />
+      </div>
+      <label id="modal-check-wrap" class="modal-check-row hidden">
+        <input id="modal-check" type="checkbox" checked />
+        <span id="modal-check-label">Remove from vault after saving</span>
+      </label>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="modal-confirm-btn" type="button" class="btn btn-primary btn-sm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Preview Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-top">
+      <div id="lightbox-title" class="lightbox-title">File Preview</div>
+      <div style="display:flex;gap:8px;flex-shrink:0">
+        <button id="lb-fav-btn" type="button" class="icon-btn" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff" title="Favorite">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button id="lb-dl-btn" type="button" class="icon-btn" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff" title="Download">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button id="lb-close-btn" type="button" class="icon-btn" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.2);color:#fff" title="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lightbox-stage">
+      <button id="lb-prev-btn" type="button" class="lightbox-nav prev" aria-label="Previous file">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div id="lb-content" style="width:100%;display:flex;justify-content:center;align-items:center"></div>
+      <button id="lb-next-btn" type="button" class="lightbox-nav next" aria-label="Next file">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="lightbox-bottom">
+      <span id="lb-meta"></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="lb-restore-btn" type="button" class="btn btn-primary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Save to Gallery
+        </button>
+        <button id="lb-del-btn" type="button" class="btn btn-danger-soft btn-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DB_NAME = "private_vault_db_v1";
+      const DB_VERSION = 1;
+      const META_STORE = "meta";
+      const ITEM_STORE = "items";
+      const PBKDF2_ITER = 100000;
+
+      const state = {
+        db: null,
+        config: null,
+        dek: null,
+        items: [],
+        thumbUrls: {},
+        activeTab: "all",
+        search: "",
+        sort: "newest",
+        viewMode: "grid",
+        failedAttempts: 0,
+        lockUntil: 0,
+        autoLockTimer: null,
+        lastActivity: Date.now(),
+        previewId: null,
+        previewUrl: null,
+        memoryFallback: false,
+        memMeta: {},
+        memItems: {},
+        pickingFile: false
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function savePref(k, v) {
+        try { localStorage.setItem("pv_" + k, v); } catch (_) {}
+      }
+      function getPref(k, fallback) {
+        try { return localStorage.getItem("pv_" + k) ?? fallback; } catch (_) { return fallback; }
+      }
+
+      function bufToB64(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function b64ToBuf(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      function toast(msg, type = "info") {
+        const box = el("toast-container");
+        const node = document.createElement("div");
+        node.className = "toast " + type;
+        node.textContent = msg;
+        box.appendChild(node);
+        setTimeout(() => {
+          node.style.opacity = "0";
+          node.style.transition = "opacity 0.25s";
+          setTimeout(() => node.remove(), 260);
+        }, 3000);
+      }
+
+      function formatSize(bytes) {
+        if (!bytes || bytes <= 0) return "0 KB";
+        const units = ["B", "KB", "MB", "GB"];
+        let i = 0;
+        let val = bytes;
+        while (val >= 1024 && i < units.length - 1) {
+          val /= 1024;
+          i++;
+        }
+        return (val < 10 && i > 0 ? val.toFixed(1) : Math.round(val)) + " " + units[i];
+      }
+
+      function formatDate(ts) {
+        try {
+          return new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+        } catch (_) {
+          return new Date(ts).toLocaleDateString();
+        }
+      }
+
+      function classifyMime(mime, name) {
+        const m = (mime || "").toLowerCase();
+        const ext = (name || "").split(".").pop().toLowerCase();
+        if (m.startsWith("image/") || ["jpg","jpeg","png","gif","webp","bmp","svg","heic"].includes(ext)) return "photo";
+        if (m.startsWith("video/") || ["mp4","webm","mov","mkv","avi","3gp"].includes(ext)) return "video";
+        return "file";
+      }
+
+      function getExt(name) {
+        const parts = (name || "").split(".");
+        return parts.length > 1 ? parts.pop().slice(0, 5) : "FILE";
+      }
+
+      function generateId() {
+        return "f_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      }
+
+      // Live Password Strength Meter
+      function updateStrengthMeter(pw) {
+        const wrap = el("strength-wrap");
+        const label = el("strength-label");
+        const segs = [el("str-1"), el("str-2"), el("str-3"), el("str-4")];
+
+        if (!pw) {
+          wrap.classList.add("hidden");
+          return;
+        }
+        wrap.classList.remove("hidden");
+
+        let score = 0;
+        if (pw.length >= 4) score++;
+        if (pw.length >= 8) score++;
+        if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+        if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++;
+        if (score === 1 && pw.length >= 6 && /\d/.test(pw)) score = 2;
+
+        const levels = [
+          { text: "Too short", color: "#ef4444" },
+          { text: "Weak", color: "#ef4444" },
+          { text: "Fair", color: "#f59e0b" },
+          { text: "Good", color: "#22d3ee" },
+          { text: "Strong", color: "#10b981" }
+        ];
+        const info = levels[Math.min(4, score)];
+        label.textContent = info.text;
+        label.style.color = info.color;
+
+        segs.forEach((seg, idx) => {
+          seg.style.background = idx < score ? info.color : "rgba(148, 163, 184, 0.2)";
+        });
+      }
+
+      // IndexedDB layer with in-memory fallback
+      function openDB() {
+        return new Promise((resolve) => {
+          if (!("indexedDB" in window)) {
+            state.memoryFallback = true;
+            resolve(null);
+            return;
+          }
+          try {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE);
+              if (!db.objectStoreNames.contains(ITEM_STORE)) db.createObjectStore(ITEM_STORE, { keyPath: "id" });
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => {
+              state.memoryFallback = true;
+              resolve(null);
+            };
+          } catch (_) {
+            state.memoryFallback = true;
+            resolve(null);
+          }
+        });
+      }
+
+      function dbGetMeta(key) {
+        return new Promise((resolve) => {
+          if (!state.db) return resolve(state.memMeta[key] || null);
+          const tx = state.db.transaction(META_STORE, "readonly");
+          const req = tx.objectStore(META_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      function dbSetMeta(key, val) {
+        return new Promise((resolve, reject) => {
+          if (!state.db) { state.memMeta[key] = val; return resolve(); }
+          const tx = state.db.transaction(META_STORE, "readwrite");
+          tx.objectStore(META_STORE).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbPutItem(record) {
+        return new Promise((resolve, reject) => {
+          if (!state.db) { state.memItems[record.id] = record; return resolve(); }
+          const tx = state.db.transaction(ITEM_STORE, "readwrite");
+          tx.objectStore(ITEM_STORE).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbGetItem(id) {
+        return new Promise((resolve) => {
+          if (!state.db) return resolve(state.memItems[id] || null);
+          const tx = state.db.transaction(ITEM_STORE, "readonly");
+          const req = tx.objectStore(ITEM_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      function dbGetAllItems() {
+        return new Promise((resolve) => {
+          if (!state.db) return resolve(Object.values(state.memItems));
+          const tx = state.db.transaction(ITEM_STORE, "readonly");
+          const req = tx.objectStore(ITEM_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      function dbDeleteItem(id) {
+        return new Promise((resolve, reject) => {
+          if (!state.db) { delete state.memItems[id]; return resolve(); }
+          const tx = state.db.transaction(ITEM_STORE, "readwrite");
+          tx.objectStore(ITEM_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbClearAll() {
+        return new Promise((resolve, reject) => {
+          if (!state.db) {
+            state.memMeta = {};
+            state.memItems = {};
+            return resolve();
+          }
+          const tx = state.db.transaction([META_STORE, ITEM_STORE], "readwrite");
+          tx.objectStore(META_STORE).clear();
+          tx.objectStore(ITEM_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      // Crypto layer (PBKDF2 -> KEK -> wraps random AES-GCM 256 DEK)
+      async function deriveKEK(password, saltBuf) {
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          "raw",
+          enc.encode(password),
+          { name: "PBKDF2" },
+          false,
+          ["deriveKey"]
+        );
+        return crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt: saltBuf,
+            iterations: PBKDF2_ITER,
+            hash: "SHA-256"
+          },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["wrapKey", "unwrapKey", "encrypt", "decrypt"]
+        );
+      }
+
+      async function generateDEK() {
+        return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+      }
+
+      async function encryptBytes(key, arrayBuffer) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, arrayBuffer);
+        return { iv: bufToB64(iv.buffer), data: cipher };
+      }
+
+      async function decryptBytes(key, cipherBuffer, ivB64) {
+        const iv = new Uint8Array(b64ToBuf(ivB64));
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipherBuffer);
+      }
+
+      async function encryptJson(key, obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj)).buffer;
+        const { iv, data } = await encryptBytes(key, bytes);
+        return { iv, data: bufToB64(data) };
+      }
+
+      async function decryptJson(key, cipherB64, ivB64) {
+        const buf = await decryptBytes(key, b64ToBuf(cipherB64), ivB64);
+        return JSON.parse(new TextDecoder().decode(buf));
+      }
+
+      function makeImageThumbnail(file) {
+        return new Promise((resolve) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxW = 360;
+              const scale = Math.min(1, maxW / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              canvas.toBlob(async (blob) => {
+                URL.revokeObjectURL(url);
+                if (!blob) return resolve(null);
+                resolve(await blob.arrayBuffer());
+              }, "image/jpeg", 0.72);
+            } catch (_) {
+              URL.revokeObjectURL(url);
+              resolve(null);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(null);
+          };
+          img.src = url;
+        });
+      }
+
+      function applyTheme(theme) {
+        if (theme === "light") document.body.classList.add("light");
+        else document.body.classList.remove("light");
+        savePref("theme", theme);
+      }
+
+      function toggleTheme() {
+        const next = document.body.classList.contains("light") ? "dark" : "light";
+        applyTheme(next);
+      }
+
+      let modalResolve = null;
+      function openModal({ title, body, confirmText = "OK", cancelText = "Cancel", danger = false, inputValue = null, inputPlaceholder = "", checkLabel = null, checkDefault = true }) {
+        return new Promise((resolve) => {
+          modalResolve = resolve;
+          el("modal-title").textContent = title;
+          el("modal-body").textContent = body;
+          el("modal-confirm-btn").textContent = confirmText;
+          el("modal-cancel-btn").textContent = cancelText;
+          el("modal-confirm-btn").className = "btn btn-sm " + (danger ? "btn-danger" : "btn-primary");
+          if (inputValue !== null) {
+            el("modal-input-wrap").classList.remove("hidden");
+            el("modal-input").value = inputValue;
+            el("modal-input").placeholder = inputPlaceholder;
+            setTimeout(() => el("modal-input").focus(), 40);
+          } else {
+            el("modal-input-wrap").classList.add("hidden");
+          }
+          if (checkLabel) {
+            el("modal-check-wrap").classList.remove("hidden");
+            el("modal-check-label").textContent = checkLabel;
+            el("modal-check").checked = Boolean(checkDefault);
+          } else {
+            el("modal-check-wrap").classList.add("hidden");
+          }
+          el("modal-backdrop").classList.remove("hidden");
+        });
+      }
+
+      function closeModal(result) {
+        el("modal-backdrop").classList.add("hidden");
+        if (modalResolve) {
+          const r = modalResolve;
+          modalResolve = null;
+          r(result);
+        }
+      }
+
+      function showScreen(name) {
+        el("setup-screen").classList.toggle("hidden", name !== "setup");
+        el("unlock-screen").classList.toggle("hidden", name !== "unlock");
+        el("app-shell").classList.toggle("hidden", name !== "app");
+        if (name === "unlock") {
+          el("unlock-password").value = "";
+          el("unlock-error").classList.add("hidden");
+          el("hint-text").classList.add("hidden");
+          const hasHint = Boolean(state.config && state.config.hint);
+          el("show-hint-btn").classList.toggle("hidden", !hasHint);
+          const bioEnabled = Boolean(state.config && state.config.bioEnabled && state.config.bioCredId);
+          el("bio-unlock-btn").classList.toggle("hidden", !bioEnabled);
+          const instantOn = state.config ? (state.config.instantLock !== false) : true;
+          el("unlock-instant-badge").classList.toggle("hidden", !instantOn);
+          if (!bioEnabled) {
+            setTimeout(() => el("unlock-password").focus(), 60);
+          }
+        }
+      }
+
+      function resetActivity() {
+        state.lastActivity = Date.now();
+      }
+
+      function startAutoLockWatcher() {
+        stopAutoLockWatcher();
+        state.autoLockTimer = setInterval(() => {
+          if (!state.dek || !state.config) return;
+          const mins = Number(state.config.autoLockMin ?? 5);
+          if (mins <= 0) return;
+          if (Date.now() - state.lastActivity >= mins * 60 * 1000) {
+            lockVault("Vault locked automatically after inactivity");
+          }
+        }, 10000);
+      }
+
+      function stopAutoLockWatcher() {
+        if (state.autoLockTimer) {
+          clearInterval(state.autoLockTimer);
+          state.autoLockTimer = null;
+        }
+      }
+
+      function clearThumbUrls() {
+        Object.values(state.thumbUrls).forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
+        state.thumbUrls = {};
+      }
+
+      function lockVault(message) {
+        closePreview();
+        clearThumbUrls();
+        state.dek = null;
+        state.items = [];
+        stopAutoLockWatcher();
+        showScreen("unlock");
+        if (message) toast(message, "info");
+      }
+
+      // Biometric / Fingerprint (WebAuthn Platform Authenticator)
+      function syncBioSettingsUI() {
+        const enabled = Boolean(state.config && state.config.bioEnabled && state.config.bioCredId);
+        const toggle = el("bio-toggle");
+        const status = el("bio-status-text");
+        if (toggle) toggle.checked = enabled;
+        if (status) {
+          status.textContent = enabled
+            ? "On — unlock quickly with fingerprint / Face ID"
+            : "Off — master password required";
+        }
+      }
+
+      async function isBiometricSupported() {
+        if (!window.PublicKeyCredential || !navigator.credentials) return false;
+        try {
+          if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
+            return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function enableBiometric() {
+        const supported = await isBiometricSupported();
+        if (!supported) {
+          syncBioSettingsUI();
+          toast("Fingerprint / biometric unlock is not supported in this browser or preview. Open directly in Chrome/Safari on your phone or tablet.", "error");
+          return;
+        }
+        try {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const userId = crypto.getRandomValues(new Uint8Array(16));
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: "Private Vault" },
+              user: {
+                id: userId,
+                name: "vault-owner",
+                displayName: "Vault Owner"
+              },
+              pubKeyCredParams: [
+                { type: "public-key", alg: -7 },
+                { type: "public-key", alg: -257 }
+              ],
+              authenticatorSelection: {
+                authenticatorAttachment: "platform",
+                userVerification: "required",
+                residentKey: "preferred"
+              },
+              timeout: 60000,
+              attestation: "none"
+            }
+          });
+          if (!cred) throw new Error("No credential returned");
+
+          // Export DEK wrapped with a local device bio key stored only in IndexedDB
+          const bioKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["wrapKey", "unwrapKey"]);
+          const bioWrapIv = crypto.getRandomValues(new Uint8Array(12));
+          const bioWrappedDek = await crypto.subtle.wrapKey("raw", state.dek, bioKey, { name: "AES-GCM", iv: bioWrapIv });
+          const rawBioKey = await crypto.subtle.exportKey("raw", bioKey);
+
+          await dbSetMeta("bioKey", bufToB64(rawBioKey));
+          state.config = {
+            ...state.config,
+            bioEnabled: true,
+            bioCredId: bufToB64(cred.rawId),
+            bioWrapIv: bufToB64(bioWrapIv.buffer),
+            bioWrappedDek: bufToB64(bioWrappedDek)
+          };
+          await dbSetMeta("config", state.config);
+          syncBioSettingsUI();
+          toast("Fingerprint unlock enabled!", "success");
+        } catch (err) {
+          syncBioSettingsUI();
+          if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) {
+            toast("Fingerprint setup cancelled or blocked by this preview window.", "error");
+          } else {
+            toast("Biometric setup requires HTTPS on your phone or tablet browser.", "error");
+          }
+        }
+      }
+
+      async function disableBiometric() {
+        state.config = {
+          ...state.config,
+          bioEnabled: false,
+          bioCredId: null,
+          bioWrapIv: null,
+          bioWrappedDek: null
+        };
+        await dbSetMeta("bioKey", null);
+        await dbSetMeta("config", state.config);
+        syncBioSettingsUI();
+        toast("Fingerprint unlock turned off.", "info");
+      }
+
+      async function handleBiometricUnlock() {
+        if (!state.config || !state.config.bioEnabled || !state.config.bioCredId) return;
+        const errEl = el("unlock-error");
+        errEl.classList.add("hidden");
+
+        try {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{
+                type: "public-key",
+                id: b64ToBuf(state.config.bioCredId),
+                transports: ["internal"]
+              }],
+              userVerification: "required",
+              timeout: 60000
+            }
+          });
+          if (!assertion) throw new Error("Verification failed");
+
+          const rawBioKeyB64 = await dbGetMeta("bioKey");
+          if (!rawBioKeyB64) throw new Error("Missing biometric key");
+          const bioKey = await crypto.subtle.importKey(
+            "raw",
+            b64ToBuf(rawBioKeyB64),
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["unwrapKey"]
+          );
+          const dek = await crypto.subtle.unwrapKey(
+            "raw",
+            b64ToBuf(state.config.bioWrappedDek),
+            bioKey,
+            { name: "AES-GCM", iv: new Uint8Array(b64ToBuf(state.config.bioWrapIv)) },
+            { name: "AES-GCM", length: 256 },
+            true,
+            ["encrypt", "decrypt"]
+          );
+          const check = await decryptJson(dek, state.config.verifier, state.config.verifyIv);
+          if (check.check !== "VAULT_OK") throw new Error("Bad token");
+
+          state.failedAttempts = 0;
+          state.dek = dek;
+          await enterVault();
+        } catch (err) {
+          errEl.textContent = "Fingerprint verification cancelled or unavailable. Use your password to unlock.";
+          errEl.classList.remove("hidden");
+        }
+      }
+
+      async function handleSetup(e) {
+        e.preventDefault();
+        const pw = el("setup-password").value;
+        const confirmPw = el("setup-confirm").value;
+        const hint = el("setup-hint").value.trim();
+        const errEl = el("setup-error");
+        errEl.classList.add("hidden");
+
+        if (!pw || pw.length < 4) {
+          errEl.textContent = "Please choose a password or PIN with at least 4 characters.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (pw !== confirmPw) {
+          errEl.textContent = "Passwords do not match. Please try again.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const btn = el("setup-submit-btn");
+        btn.disabled = true;
+        btn.textContent = "Securing your vault…";
+
+        try {
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const kek = await deriveKEK(pw, salt.buffer);
+          const dek = await generateDEK();
+          const wrapIv = crypto.getRandomValues(new Uint8Array(12));
+          const wrappedDek = await crypto.subtle.wrapKey("raw", dek, kek, { name: "AES-GCM", iv: wrapIv });
+          const verify = await encryptJson(dek, { check: "VAULT_OK" });
+
+          const config = {
+            version: 1,
+            salt: bufToB64(salt.buffer),
+            wrapIv: bufToB64(wrapIv.buffer),
+            wrappedDek: bufToB64(wrappedDek),
+            verifyIv: verify.iv,
+            verifier: verify.data,
+            hint,
+            autoLockMin: 5,
+            instantLock: true,
+            bioEnabled: false
+          };
+
+          await dbSetMeta("config", config);
+          state.config = config;
+          state.dek = dek;
+          state.items = [];
+          await enterVault();
+          toast("Your Private Vault is ready! You can now add files.", "success");
+        } catch (err) {
+          errEl.textContent = "Could not start encryption. Please open this app in a modern browser.";
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Create & Secure Vault";
+        }
+      }
+
+      async function handleUnlock(e) {
+        e.preventDefault();
+        const errEl = el("unlock-error");
+        errEl.classList.add("hidden");
+
+        if (Date.now() < state.lockUntil) {
+          const secs = Math.ceil((state.lockUntil - Date.now()) / 1000);
+          errEl.textContent = `Too many failed attempts. Please wait ${secs} seconds.`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const pw = el("unlock-password").value;
+        if (!pw) {
+          errEl.textContent = "Please enter your password.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const btn = el("unlock-submit-btn");
+        btn.disabled = true;
+        btn.textContent = "Verifying…";
+
+        try {
+          const saltBuf = b64ToBuf(state.config.salt);
+          const kek = await deriveKEK(pw, saltBuf);
+          const wrapIv = new Uint8Array(b64ToBuf(state.config.wrapIv));
+          const dek = await crypto.subtle.unwrapKey(
+            "raw",
+            b64ToBuf(state.config.wrappedDek),
+            kek,
+            { name: "AES-GCM", iv: wrapIv },
+            { name: "AES-GCM", length: 256 },
+            true,
+            ["encrypt", "decrypt"]
+          );
+          const check = await decryptJson(dek, state.config.verifier, state.config.verifyIv);
+          if (check.check !== "VAULT_OK") throw new Error("Bad token");
+
+          state.failedAttempts = 0;
+          state.dek = dek;
+          await enterVault();
+        } catch (_) {
+          state.failedAttempts += 1;
+          if (state.failedAttempts >= 5) {
+            state.lockUntil = Date.now() + 30000;
+            errEl.textContent = "5 wrong attempts detected. Please wait 30 seconds before trying again.";
+          } else {
+            errEl.textContent = "Incorrect password. Please try again.";
+          }
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Unlock Vault";
+        }
+      }
+
+      async function enterVault() {
+        clearThumbUrls();
+        const records = await dbGetAllItems();
+        const loaded = [];
+
+        for (const rec of records) {
+          try {
+            const meta = await decryptJson(state.dek, rec.encMeta, rec.metaIv);
+            loaded.push({
+              ...meta,
+              id: rec.id,
+              iv: rec.dataIv,
+              hasThumb: Boolean(rec.encThumb && rec.thumbIv)
+            });
+            if (rec.encThumb && rec.thumbIv) {
+              try {
+                const thumbBuf = await decryptBytes(state.dek, rec.encThumb, rec.thumbIv);
+                state.thumbUrls[rec.id] = URL.createObjectURL(new Blob([thumbBuf], { type: "image/jpeg" }));
+              } catch (_) {}
+            }
+          } catch (_) {}
+        }
+
+        state.items = loaded;
+        el("autolock-select").value = String(state.config.autoLockMin ?? 5);
+        el("instant-lock-toggle").checked = state.config.instantLock !== false;
+        syncBioSettingsUI();
+        resetActivity();
+        startAutoLockWatcher();
+        showScreen("app");
+        setTab("all");
+        updateCounts();
+        if (state.memoryFallback) {
+          toast("Persistent storage is blocked in this browser — files will only stay for this session.", "error");
+        }
+      }
+
+      async function handleFilesSelected(fileList) {
+        if (!state.dek || !fileList || fileList.length === 0) return;
+        const files = Array.from(fileList);
+        const banner = el("upload-banner");
+        const bar = el("upload-bar");
+        const statusText = el("upload-status-text");
+        const pctText = el("upload-pct-text");
+
+        banner.classList.remove("hidden");
+        let added = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const pct = Math.round((i / files.length) * 100);
+          statusText.textContent = `Encrypting (${i + 1}/${files.length}): ${file.name}`;
+          pctText.textContent = pct + "%";
+          bar.style.width = pct + "%";
+
+          try {
+            const rawBuf = await file.arrayBuffer();
+            const encData = await encryptBytes(state.dek, rawBuf);
+            const type = classifyMime(file.type, file.name);
+            const id = generateId();
+
+            let encThumb = null;
+            let thumbIv = null;
+            if (type === "photo") {
+              const tBuf = await makeImageThumbnail(file);
+              if (tBuf) {
+                const et = await encryptBytes(state.dek, tBuf);
+                encThumb = et.data;
+                thumbIv = et.iv;
+                state.thumbUrls[id] = URL.createObjectURL(new Blob([tBuf], { type: "image/jpeg" }));
+              }
+            }
+
+            const metaObj = {
+              name: file.name || "Untitled",
+              type,
+              mime: file.type || "application/octet-stream",
+              size: file.size || rawBuf.byteLength,
+              createdAt: Date.now(),
+              fav: false
+            };
+
+            const encMeta = await encryptJson(state.dek, metaObj);
+
+            await dbPutItem({
+              id,
+              metaIv: encMeta.iv,
+              encMeta: encMeta.data,
+              dataIv: encData.iv,
+              encData: encData.data,
+              thumbIv,
+              encThumb
+            });
+
+            state.items.unshift({
+              ...metaObj,
+              id,
+              iv: encData.iv,
+              hasThumb: Boolean(encThumb)
+            });
+            added++;
+          } catch (_) {
+            toast(`Could not save "${file.name}".`, "error");
+          }
+        }
+
+        bar.style.width = "100%";
+        pctText.textContent = "100%";
+        setTimeout(() => {
+          banner.classList.add("hidden");
+          bar.style.width = "0%";
+        }, 500);
+
+        el("file-input").value = "";
+        updateCounts();
+        renderItems();
+        if (added > 0) {
+          toast(`${added} file${added === 1 ? "" : "s"} encrypted and locked safely.`, "success");
+        }
+      }
+
+      function updateCounts() {
+        const all = state.items.length;
+        const photos = state.items.filter((x) => x.type === "photo").length;
+        const videos = state.items.filter((x) => x.type === "video").length;
+        const files = state.items.filter((x) => x.type === "file").length;
+        const favs = state.items.filter((x) => x.fav).length;
+        const totalBytes = state.items.reduce((sum, x) => sum + (x.size || 0), 0);
+
+        el("nav-count-all").textContent = all;
+        el("nav-count-photo").textContent = photos;
+        el("nav-count-video").textContent = videos;
+        el("nav-count-file").textContent = files;
+        el("nav-count-fav").textContent = favs;
+
+        el("stat-all").textContent = all;
+        el("stat-photo").textContent = photos;
+        el("stat-video").textContent = videos;
+        el("stat-file").textContent = files;
+
+        el("storage-used-label").textContent = formatSize(totalBytes);
+        el("storage-meta").textContent = `${all} encrypted item${all === 1 ? "" : "s"}`;
+        el("settings-storage-info").textContent = `${formatSize(totalBytes)} (${all} item${all === 1 ? "" : "s"})`;
+
+        if (navigator.storage && navigator.storage.estimate) {
+          navigator.storage.estimate().then(({ quota }) => {
+            const pct = quota ? Math.min(100, Math.max(all ? 3 : 0, (totalBytes / quota) * 100)) : 0;
+            el("storage-bar").style.width = pct.toFixed(1) + "%";
+          }).catch(() => {});
+        } else {
+          el("storage-bar").style.width = all ? "12%" : "0%";
+        }
+      }
+
+      function getVisibleItems() {
+        const q = state.search.trim().toLowerCase();
+        let list = state.items.filter((item) => {
+          if (state.activeTab === "photo" && item.type !== "photo") return false;
+          if (state.activeTab === "video" && item.type !== "video") return false;
+          if (state.activeTab === "file" && item.type !== "file") return false;
+          if (state.activeTab === "fav" && !item.fav) return false;
+          if (q && !item.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        list = list.slice();
+        if (state.sort === "newest") list.sort((a, b) => b.createdAt - a.createdAt);
+        else if (state.sort === "oldest") list.sort((a, b) => a.createdAt - b.createdAt);
+        else if (state.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+        else if (state.sort === "size") list.sort((a, b) => (b.size || 0) - (a.size || 0));
+        return list;
+      }
+
+      function renderItems() {
+        const grid = el("file-grid");
+        const empty = el("empty-state");
+        const list = getVisibleItems();
+
+        grid.classList.toggle("list-view", state.viewMode === "list");
+        grid.innerHTML = "";
+
+        if (list.length === 0) {
+          empty.classList.remove("hidden");
+          const msgMap = {
+            photo: "No photos yet. Add your first private photo.",
+            video: "No videos yet. Add your first private video.",
+            file: "No documents or files found here.",
+            fav: "No files are marked as favorites yet.",
+            all: "Add photos, videos, or private documents from your phone or tablet to lock them securely."
+          };
+          el("empty-msg").textContent = state.search
+            ? `No files matched "${state.search}".`
+            : (msgMap[state.activeTab] || msgMap.all);
+          return;
+        }
+
+        empty.classList.add("hidden");
+
+        for (const item of list) {
+          const card = document.createElement("article");
+          card.className = "file-card";
+          card.dataset.id = item.id;
+
+          const thumb = document.createElement("div");
+          thumb.className = "file-thumb";
+          thumb.addEventListener("click", () => openPreview(item.id));
+
+          if (item.type === "photo" && state.thumbUrls[item.id]) {
+            const img = document.createElement("img");
+            img.src = state.thumbUrls[item.id];
+            img.alt = item.name;
+            img.loading = "lazy";
+            thumb.appendChild(img);
+          } else {
+            const wrap = document.createElement("div");
+            wrap.className = "thumb-icon";
+            wrap.innerHTML = item.type === "video"
+              ? `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>`
+              : `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+            const badge = document.createElement("span");
+            badge.className = "ext-badge";
+            badge.textContent = getExt(item.name);
+            wrap.appendChild(badge);
+            thumb.appendChild(wrap);
+          }
+
+          const typeLabel = item.type === "photo" ? "Photo" : (item.type === "video" ? "Video" : "File");
+          const tChip = document.createElement("span");
+          tChip.className = "type-chip";
+          tChip.textContent = typeLabel;
+          thumb.appendChild(tChip);
+
+          const favBtn = document.createElement("button");
+          favBtn.type = "button";
+          favBtn.className = "fav-chip" + (item.fav ? " active" : "");
+          favBtn.title = "Favorite";
+          favBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="${item.fav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+          favBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleFavorite(item.id);
+          });
+          thumb.appendChild(favBtn);
+
+          const info = document.createElement("div");
+          info.className = "file-info";
+
+          const textCol = document.createElement("div");
+          textCol.className = "file-text-col";
+          textCol.style.minWidth = "0";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "file-name";
+          nameEl.textContent = item.name;
+          nameEl.title = item.name;
+          nameEl.addEventListener("click", () => openPreview(item.id));
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "file-meta";
+          metaEl.innerHTML = `<span>${formatSize(item.size)}</span><span>${formatDate(item.createdAt)}</span>`;
+
+          textCol.appendChild(nameEl);
+          textCol.appendChild(metaEl);
+
+          const actions = document.createElement("div");
+          actions.className = "file-actions";
+
+          const renameBtn = document.createElement("button");
+          renameBtn.type = "button";
+          renameBtn.title = "Rename";
+          renameBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+          renameBtn.addEventListener("click", () => renameItem(item.id));
+
+          const restoreBtn = document.createElement("button");
+          restoreBtn.type = "button";
+          restoreBtn.className = "restore";
+          restoreBtn.title = "Save to Gallery / Unsave";
+          restoreBtn.setAttribute("aria-label", "Save to Gallery");
+          restoreBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+          restoreBtn.addEventListener("click", () => restoreToGallery(item.id));
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.title = "Download Copy";
+          dlBtn.setAttribute("aria-label", "Download Copy");
+          dlBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+          dlBtn.addEventListener("click", () => downloadItem(item.id));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del";
+          delBtn.title = "Delete";
+          delBtn.setAttribute("aria-label", "Delete");
+          delBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+          delBtn.addEventListener("click", () => confirmDeleteItem(item.id));
+
+          actions.appendChild(restoreBtn);
+          actions.appendChild(renameBtn);
+          actions.appendChild(dlBtn);
+          actions.appendChild(delBtn);
+
+          info.appendChild(textCol);
+          info.appendChild(actions);
+
+          card.appendChild(thumb);
+          card.appendChild(info);
+          grid.appendChild(card);
+        }
+      }
+
+      async function saveItemMeta(item) {
+        const rec = await dbGetItem(item.id);
+        if (!rec) return;
+        const encMeta = await encryptJson(state.dek, {
+          name: item.name,
+          type: item.type,
+          mime: item.mime,
+          size: item.size,
+          createdAt: item.createdAt,
+          fav: Boolean(item.fav)
+        });
+        rec.metaIv = encMeta.iv;
+        rec.encMeta = encMeta.data;
+        await dbPutItem(rec);
+      }
+
+      async function toggleFavorite(id) {
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+        item.fav = !item.fav;
+        await saveItemMeta(item);
+        updateCounts();
+        renderItems();
+        if (state.previewId === id) updateLightboxFav(item);
+      }
+
+      async function renameItem(id) {
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+        const res = await openModal({
+          title: "Rename File",
+          body: "Enter a new name for this file:",
+          confirmText: "Save",
+          inputValue: item.name,
+          inputPlaceholder: "File name"
+        });
+        if (typeof res === "string" && res.trim()) {
+          item.name = res.trim();
+          await saveItemMeta(item);
+          renderItems();
+          if (state.previewId === id) el("lightbox-title").textContent = item.name;
+          toast("File renamed.", "success");
+        }
+      }
+
+      async function downloadItem(id) {
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+        try {
+          const rec = await dbGetItem(id);
+          if (!rec) return toast("File not found.", "error");
+          const plainBuf = await decryptBytes(state.dek, rec.encData, rec.dataIv);
+          const blob = new Blob([plainBuf], { type: item.mime || "application/octet-stream" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = item.name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast("File downloaded.", "success");
+        } catch (_) {
+          toast("Could not decrypt this file.", "error");
+        }
+      }
+
+      async function restoreToGallery(id) {
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+
+        const kind = item.type === "photo" ? "photo" : (item.type === "video" ? "video" : "file");
+        const choice = await openModal({
+          title: "Save to Gallery",
+          body: `Restore "${item.name}" back to your device Gallery / Downloads?`,
+          confirmText: "Save to Gallery",
+          cancelText: "Cancel",
+          checkLabel: `Remove this ${kind} from vault after saving (unsave)`,
+          checkDefault: true
+        });
+        if (!choice || !choice.confirmed) return;
+
+        const removeAfter = Boolean(choice.checked);
+
+        try {
+          const rec = await dbGetItem(id);
+          if (!rec) return toast("File not found.", "error");
+          const plainBuf = await decryptBytes(state.dek, rec.encData, rec.dataIv);
+          const mime = item.mime || (item.type === "photo" ? "image/jpeg" : (item.type === "video" ? "video/mp4" : "application/octet-stream"));
+          const blob = new Blob([plainBuf], { type: mime });
+          const fileObj = typeof File === "function" ? new File([blob], item.name, { type: mime }) : null;
+
+          // Prefer OS Share sheet on mobile/tablet so users can tap "Save Image / Video" straight into Photos/Gallery
+          let savedViaShare = false;
+          if (fileObj && navigator.canShare && navigator.share && navigator.canShare({ files: [fileObj] })) {
+            try {
+              state.pickingFile = true;
+              await navigator.share({
+                files: [fileObj],
+                title: item.name
+              });
+              savedViaShare = true;
+            } catch (shareErr) {
+              if (shareErr && shareErr.name === "AbortError") {
+                state.pickingFile = false;
+                toast("Cancelled — file kept safely in vault.", "info");
+                return;
+              }
+              // Fall back to direct download below
+            } finally {
+              setTimeout(() => { state.pickingFile = false; }, 600);
+            }
+          }
+
+          if (!savedViaShare) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = item.name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1200);
+          }
+
+          if (removeAfter) {
+            await dbDeleteItem(id);
+            if (state.thumbUrls[id]) {
+              try { URL.revokeObjectURL(state.thumbUrls[id]); } catch (_) {}
+              delete state.thumbUrls[id];
+            }
+            state.items = state.items.filter((x) => x.id !== id);
+            if (state.previewId === id) closePreview();
+            updateCounts();
+            renderItems();
+            toast(`Restored to Gallery and removed from vault.`, "success");
+          } else {
+            toast(`Saved to Gallery — encrypted copy kept in vault.`, "success");
+          }
+        } catch (_) {
+          toast("Could not restore this file to Gallery.", "error");
+        }
+      }
+
+      async function confirmDeleteItem(id) {
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+        const ok = await openModal({
+          title: "Delete File?",
+          body: `Permanently delete "${item.name}" from your vault?`,
+          confirmText: "Delete",
+          danger: true
+        });
+        if (!ok) return;
+        await dbDeleteItem(id);
+        if (state.thumbUrls[id]) {
+          try { URL.revokeObjectURL(state.thumbUrls[id]); } catch (_) {}
+          delete state.thumbUrls[id];
+        }
+        state.items = state.items.filter((x) => x.id !== id);
+        if (state.previewId === id) closePreview();
+        updateCounts();
+        renderItems();
+        toast("File deleted.", "info");
+      }
+
+      function updateLightboxFav(item) {
+        const btn = el("lb-fav-btn");
+        btn.style.color = item.fav ? "#fbbf24" : "#fff";
+        btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="${item.fav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      }
+
+      async function openPreview(id) {
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+
+        if (state.previewUrl) {
+          try { URL.revokeObjectURL(state.previewUrl); } catch (_) {}
+          state.previewUrl = null;
+        }
+
+        state.previewId = id;
+        el("lightbox-title").textContent = item.name;
+        el("lb-meta").textContent = `${formatSize(item.size)} • ${formatDate(item.createdAt)}`;
+        updateLightboxFav(item);
+
+        const content = el("lb-content");
+        content.innerHTML = `<p style="color:#cbd5e1">Decrypting preview…</p>`;
+        el("lightbox").classList.remove("hidden");
+
+        try {
+          const rec = await dbGetItem(id);
+          if (!rec) throw new Error("Missing");
+          const plainBuf = await decryptBytes(state.dek, rec.encData, rec.dataIv);
+          const blob = new Blob([plainBuf], { type: item.mime || "application/octet-stream" });
+          const url = URL.createObjectURL(blob);
+          state.previewUrl = url;
+
+          content.innerHTML = "";
+          if (item.type === "photo") {
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = item.name;
+            content.appendChild(img);
+          } else if (item.type === "video") {
+            const vid = document.createElement("video");
+            vid.src = url;
+            vid.controls = true;
+            vid.playsInline = true;
+            vid.autoplay = true;
+            content.appendChild(vid);
+          } else if ((item.mime || "").toLowerCase() === "application/pdf" || item.name.toLowerCase().endsWith(".pdf")) {
+            const frame = document.createElement("iframe");
+            frame.src = url;
+            frame.title = item.name;
+            content.appendChild(frame);
+          } else {
+            const card = document.createElement("div");
+            card.className = "lightbox-file-card";
+            card.innerHTML = `
+              <div class="ext-badge" style="display:inline-block;margin-bottom:12px">${getExt(item.name)}</div>
+              <h3 style="margin:0 0 8px;word-break:break-word">${item.name.replace(/</g, "&lt;")}</h3>
+              <p style="margin:0 0 18px;color:#94a3b8;font-size:0.9rem">Size: ${formatSize(item.size)}<br/>Download this file to view it on your device.</p>
+            `;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-primary btn-sm";
+            btn.textContent = "Download File";
+            btn.addEventListener("click", () => downloadItem(item.id));
+            card.appendChild(btn);
+            content.appendChild(card);
+          }
+        } catch (_) {
+          content.innerHTML = `<p style="color:#fca5a5">Unable to open this file.</p>`;
+        }
+      }
+
+      function closePreview() {
+        el("lightbox").classList.add("hidden");
+        el("lb-content").innerHTML = "";
+        if (state.previewUrl) {
+          try { URL.revokeObjectURL(state.previewUrl); } catch (_) {}
+          state.previewUrl = null;
+        }
+        state.previewId = null;
+      }
+
+      function stepPreview(dir) {
+        if (!state.previewId) return;
+        const list = getVisibleItems();
+        if (list.length <= 1) return;
+        const idx = list.findIndex((x) => x.id === state.previewId);
+        if (idx === -1) return;
+        const nextIdx = (idx + dir + list.length) % list.length;
+        openPreview(list[nextIdx].id);
+      }
+
+      function setTab(tab) {
+        state.activeTab = tab;
+        const isSettings = tab === "settings";
+        el("files-view").classList.toggle("hidden", isSettings);
+        el("settings-view").classList.toggle("hidden", !isSettings);
+
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tab);
+        });
+
+        if (!isSettings) renderItems();
+      }
+
+      async function handleChangePassword(e) {
+        e.preventDefault();
+        const oldPw = el("old-pw").value;
+        const newPw = el("new-pw").value;
+        const newHint = el("new-pw-hint").value.trim();
+
+        if (!oldPw || !newPw || newPw.length < 4) {
+          return toast("New password must be at least 4 characters.", "error");
+        }
+
+        try {
+          const oldKek = await deriveKEK(oldPw, b64ToBuf(state.config.salt));
+          await crypto.subtle.unwrapKey(
+            "raw",
+            b64ToBuf(state.config.wrappedDek),
+            oldKek,
+            { name: "AES-GCM", iv: new Uint8Array(b64ToBuf(state.config.wrapIv)) },
+            { name: "AES-GCM", length: 256 },
+            true,
+            ["encrypt", "decrypt"]
+          );
+
+          const newSalt = crypto.getRandomValues(new Uint8Array(16));
+          const newKek = await deriveKEK(newPw, newSalt.buffer);
+          const newWrapIv = crypto.getRandomValues(new Uint8Array(12));
+          const newWrappedDek = await crypto.subtle.wrapKey("raw", state.dek, newKek, { name: "AES-GCM", iv: newWrapIv });
+
+          state.config = {
+            ...state.config,
+            salt: bufToB64(newSalt.buffer),
+            wrapIv: bufToB64(newWrapIv.buffer),
+            wrappedDek: bufToB64(newWrappedDek),
+            hint: newHint
+          };
+
+          await dbSetMeta("config", state.config);
+          el("change-pw-form").reset();
+          toast("Master password updated!", "success");
+        } catch (_) {
+          toast("Current password is incorrect.", "error");
+        }
+      }
+
+      async function exportBackup() {
+        try {
+          const rawItems = await dbGetAllItems();
+          const pack = {
+            app: "private_vault",
+            exportedAt: new Date().toISOString(),
+            config: state.config,
+            items: rawItems.map((r) => ({
+              id: r.id,
+              metaIv: r.metaIv,
+              encMeta: r.encMeta,
+              dataIv: r.dataIv,
+              encData: bufToB64(r.encData),
+              thumbIv: r.thumbIv || null,
+              encThumb: r.encThumb ? bufToB64(r.encThumb) : null
+            }))
+          };
+          const blob = new Blob([JSON.stringify(pack)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `private-vault-backup-${new Date().toISOString().slice(0, 10)}.pvault`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast("Encrypted backup downloaded.", "success");
+        } catch (_) {
+          toast("Could not create backup.", "error");
+        }
+      }
+
+      async function handleImportBackup(file) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const pack = JSON.parse(text);
+          if (pack.app !== "private_vault" || !pack.config || !Array.isArray(pack.items)) {
+            return toast("Invalid backup file.", "error");
+          }
+
+          await dbClearAll();
+          await dbSetMeta("config", pack.config);
+          for (const it of pack.items) {
+            await dbPutItem({
+              id: it.id,
+              metaIv: it.metaIv,
+              encMeta: it.encMeta,
+              dataIv: it.dataIv,
+              encData: b64ToBuf(it.encData),
+              thumbIv: it.thumbIv || null,
+              encThumb: it.encThumb ? b64ToBuf(it.encThumb) : null
+            });
+          }
+
+          state.config = pack.config;
+          closePreview();
+          clearThumbUrls();
+          state.dek = null;
+          state.items = [];
+          showScreen("unlock");
+          toast("Backup loaded! Enter your password to unlock.", "success");
+        } catch (_) {
+          toast("Could not read backup file.", "error");
+        } finally {
+          el("backup-import-input").value = "";
+        }
+      }
+
+      async function wipeVault() {
+        const ok = await openModal({
+          title: "Erase Entire Vault?",
+          body: "All encrypted photos, videos, files, and your password settings will be permanently deleted from this device. Continue?",
+          confirmText: "Yes, Erase Everything",
+          danger: true
+        });
+        if (!ok) return;
+        await dbClearAll();
+        closePreview();
+        clearThumbUrls();
+        state.config = null;
+        state.dek = null;
+        state.items = [];
+        stopAutoLockWatcher();
+        showScreen("setup");
+        toast("Vault has been reset.", "info");
+      }
+
+      function bindEvents() {
+        document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = el(btn.dataset.togglePw);
+            target.type = target.type === "password" ? "text" : "password";
+          });
+        });
+
+        el("setup-password").addEventListener("input", (e) => updateStrengthMeter(e.target.value));
+        el("setup-form").addEventListener("submit", handleSetup);
+        el("unlock-form").addEventListener("submit", handleUnlock);
+        el("bio-unlock-btn").addEventListener("click", handleBiometricUnlock);
+        el("setup-import-btn").addEventListener("click", () => el("backup-import-input").click());
+
+        el("show-hint-btn").addEventListener("click", () => {
+          const ht = el("hint-text");
+          ht.textContent = "Hint: " + (state.config?.hint || "");
+          ht.classList.toggle("hidden");
+        });
+
+        el("theme-btn").addEventListener("click", toggleTheme);
+        el("setup-theme-btn").addEventListener("click", toggleTheme);
+        el("unlock-theme-btn").addEventListener("click", toggleTheme);
+        el("settings-theme-btn").addEventListener("click", toggleTheme);
+        el("lock-btn").addEventListener("click", () => lockVault("Vault locked."));
+
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => setTab(btn.dataset.tab));
+        });
+
+        const triggerAdd = () => {
+          state.pickingFile = true;
+          el("file-input").click();
+        };
+        el("top-add-btn").addEventListener("click", triggerAdd);
+        el("dropzone-btn").addEventListener("click", triggerAdd);
+        el("empty-add-btn").addEventListener("click", triggerAdd);
+        el("fab-add-btn").addEventListener("click", triggerAdd);
+        el("file-input").addEventListener("change", (e) => {
+          state.pickingFile = false;
+          handleFilesSelected(e.target.files);
+        });
+
+        const dz = el("dropzone");
+        ["dragenter", "dragover"].forEach((evt) => {
+          dz.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dz.classList.add("dragover");
+          });
+        });
+        ["dragleave", "drop"].forEach((evt) => {
+          dz.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dz.classList.remove("dragover");
+          });
+        });
+        dz.addEventListener("drop", (e) => handleFilesSelected(e.dataTransfer.files));
+
+        el("search-input").addEventListener("input", (e) => {
+          state.search = e.target.value;
+          renderItems();
+        });
+        el("sort-select").addEventListener("change", (e) => {
+          state.sort = e.target.value;
+          renderItems();
+        });
+        el("view-toggle-btn").addEventListener("click", () => {
+          state.viewMode = state.viewMode === "grid" ? "list" : "grid";
+          savePref("viewMode", state.viewMode);
+          renderItems();
+        });
+
+        el("change-pw-form").addEventListener("submit", handleChangePassword);
+        el("bio-toggle").addEventListener("change", async (e) => {
+          if (e.target.checked) await enableBiometric();
+          else await disableBiometric();
+        });
+        el("instant-lock-toggle").addEventListener("change", async (e) => {
+          state.config.instantLock = Boolean(e.target.checked);
+          await dbSetMeta("config", state.config);
+          toast(
+            state.config.instantLock
+              ? "Instant lock enabled — vault locks as soon as you leave the app."
+              : "Instant lock turned off.",
+            "success"
+          );
+        });
+        el("autolock-select").addEventListener("change", async (e) => {
+          state.config.autoLockMin = Number(e.target.value);
+          await dbSetMeta("config", state.config);
+          toast("Auto-lock setting saved.", "success");
+        });
+        el("export-backup-btn").addEventListener("click", exportBackup);
+        el("import-backup-btn").addEventListener("click", () => {
+          state.pickingFile = true;
+          el("backup-import-input").click();
+        });
+        el("backup-import-input").addEventListener("change", (e) => {
+          state.pickingFile = false;
+          handleImportBackup(e.target.files[0]);
+        });
+        el("wipe-vault-btn").addEventListener("click", wipeVault);
+
+        el("modal-cancel-btn").addEventListener("click", () => closeModal(null));
+        el("modal-confirm-btn").addEventListener("click", () => {
+          const isInput = !el("modal-input-wrap").classList.contains("hidden");
+          const isCheck = !el("modal-check-wrap").classList.contains("hidden");
+          if (isInput) closeModal(el("modal-input").value);
+          else if (isCheck) closeModal({ confirmed: true, checked: el("modal-check").checked });
+          else closeModal(true);
+        });
+        el("modal-backdrop").addEventListener("click", (e) => {
+          if (e.target === el("modal-backdrop")) closeModal(null);
+        });
+
+        el("lb-close-btn").addEventListener("click", closePreview);
+        el("lb-prev-btn").addEventListener("click", () => stepPreview(-1));
+        el("lb-next-btn").addEventListener("click", () => stepPreview(1));
+        el("lb-fav-btn").addEventListener("click", () => state.previewId && toggleFavorite(state.previewId));
+        el("lb-restore-btn").addEventListener("click", () => state.previewId && restoreToGallery(state.previewId));
+        el("lb-dl-btn").addEventListener("click", () => state.previewId && downloadItem(state.previewId));
+        el("lb-del-btn").addEventListener("click", () => state.previewId && confirmDeleteItem(state.previewId));
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (!el("modal-backdrop").classList.contains("hidden")) closeModal(null);
+            else if (!el("lightbox").classList.contains("hidden")) closePreview();
+          } else if (!el("lightbox").classList.contains("hidden")) {
+            if (e.key === "ArrowLeft") stepPreview(-1);
+            if (e.key === "ArrowRight") stepPreview(1);
+          }
+        });
+
+        ["click", "keydown", "touchstart", "mousemove"].forEach((evt) => {
+          document.addEventListener(evt, resetActivity, { passive: true });
+        });
+
+        // Clear file picker guard when returning focus
+        window.addEventListener("focus", () => {
+          setTimeout(() => { state.pickingFile = false; }, 600);
+        });
+
+        // Instant lock when leaving the app, switching tabs, or locking the screen
+        function handleLeaveApp() {
+          if (!state.dek || !state.config) return;
+          if (state.config.instantLock === false) return;
+          if (state.pickingFile) return;
+          lockVault("Vault locked because you left the app.");
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") handleLeaveApp();
+        });
+        window.addEventListener("pagehide", handleLeaveApp);
+      }
+
+      async function init() {
+        applyTheme(getPref("theme", "dark"));
+        state.viewMode = getPref("viewMode", "grid");
+        bindEvents();
+
+        if (!window.crypto || !crypto.subtle) {
+          toast("This browser does not support secure encryption. Please use Chrome or Safari.", "error");
+        }
+
+        state.db = await openDB();
+        state.config = await dbGetMeta("config");
+
+        if (state.config && state.config.wrappedDek) showScreen("unlock");
+        else showScreen("setup");
+      }
+
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+      window.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>
