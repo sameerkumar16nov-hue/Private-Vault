@@ -1395,6 +1395,55 @@
       flex-shrink: 0;
     }
 
+    .cloud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .cloud-badge.online {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    body.light .cloud-badge.online {
+      color: #047857;
+    }
+    .sql-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #050811;
+      border: 1px solid var(--border);
+      color: #a5b4fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    details.cloud-guide {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    details.cloud-guide summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+
     /* Responsive breakpoints */
     @media (min-width: 640px) {
       .file-grid {
@@ -1527,10 +1576,16 @@
       </form>
 
       <div class="auth-divider">or restore an existing vault</div>
-      <button type="button" id="setup-import-btn" class="btn btn-secondary btn-full btn-sm">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Import Backup File (.pvault)
-      </button>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button type="button" id="setup-cloud-btn" class="btn btn-secondary btn-full btn-sm" style="border-color:rgba(34,211,238,0.35)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          Sign In with Cloud User ID
+        </button>
+        <button type="button" id="setup-import-btn" class="btn btn-secondary btn-full btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import Backup File (.pvault)
+        </button>
+      </div>
 
       <div class="auth-note">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px;color:#22d3ee"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -1846,6 +1901,81 @@
               </div>
             </div>
 
+            <div class="settings-card" style="grid-column:1 / -1">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+                <h3 style="margin:0">Cloud Account Sync (User ID &amp; Password)</h3>
+                <span id="cloud-status-badge" class="cloud-badge">Not Connected</span>
+              </div>
+              <p>Connect your free Supabase project so every encrypted photo, video, and file syncs across all your phones and tablets when you sign in with the same User ID (email) and password. Files are encrypted with AES-256 on your device before uploading.</p>
+
+              <div id="cloud-setup-fields">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px">
+                  <div class="field" style="margin:0">
+                    <label for="cloud-url">Supabase Project URL</label>
+                    <input id="cloud-url" class="input no-icon" type="url" placeholder="https://xxxx.supabase.co" />
+                  </div>
+                  <div class="field" style="margin:0">
+                    <label for="cloud-key">Supabase Anon Public Key</label>
+                    <input id="cloud-key" class="input no-icon" type="password" placeholder="eyJhbGciOi..." />
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px">
+                  <div class="field" style="margin:0">
+                    <label for="cloud-email">User ID (Email)</label>
+                    <input id="cloud-email" class="input no-icon" type="email" placeholder="you@example.com" autocomplete="email" />
+                  </div>
+                  <div class="field" style="margin:0">
+                    <label for="cloud-pass">Cloud Account Password</label>
+                    <input id="cloud-pass" class="input no-icon" type="password" placeholder="Min. 6 characters" autocomplete="current-password" />
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button id="cloud-login-btn" type="button" class="btn btn-primary btn-sm">Sign In &amp; Sync</button>
+                <button id="cloud-signup-btn" type="button" class="btn btn-secondary btn-sm">Create Cloud Account</button>
+                <button id="cloud-sync-btn" type="button" class="btn btn-secondary btn-sm hidden">Sync Now</button>
+                <button id="cloud-logout-btn" type="button" class="btn btn-danger-soft btn-sm hidden">Sign Out</button>
+              </div>
+
+              <details class="cloud-guide">
+                <summary>2-minute free Supabase setup (click to view SQL)</summary>
+                <ol style="margin:8px 0 8px 18px;padding:0;line-height:1.6">
+                  <li>Create a free account &amp; project at <strong>supabase.com</strong>.</li>
+                  <li>Go to <strong>Storage → New bucket</strong>, name it <code>vault-files</code>, keep it <strong>Private</strong>.</li>
+                  <li>Go to <strong>SQL Editor</strong> and run this snippet once:</li>
+                </ol>
+                <div id="cloud-sql" class="sql-box">create table if not exists vault_configs (
+  user_id uuid primary key references auth.users on delete cascade,
+  config jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table vault_configs enable row level security;
+create policy "owner_cfg" on vault_configs for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create table if not exists vault_items (
+  id text primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  meta_iv text not null,
+  enc_meta text not null,
+  data_iv text not null,
+  thumb_iv text,
+  has_thumb boolean default false,
+  created_at timestamptz default now()
+);
+alter table vault_items enable row level security;
+create policy "owner_items" on vault_items for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create policy "owner_storage" on storage.objects for all
+  using (bucket_id = 'vault-files' and auth.uid()::text = (storage.foldername(name))[1])
+  with check (bucket_id = 'vault-files' and auth.uid()::text = (storage.foldername(name))[1]);</div>
+                <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span>4. Copy <strong>Project URL</strong> &amp; <strong>anon public key</strong> from <em>Settings → API</em> above.</span>
+                  <button id="copy-sql-btn" type="button" class="btn btn-secondary btn-sm">Copy SQL</button>
+                </div>
+              </details>
+            </div>
+
             <div class="settings-card">
               <h3>Phone &amp; Tablet Backup Sync</h3>
               <p>Export your entire encrypted vault as a single <code>.pvault</code> file and import it on another phone or tablet.</p>
@@ -1912,6 +2042,37 @@
         <button id="modal-cancel-btn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
         <button id="modal-confirm-btn" type="button" class="btn btn-primary btn-sm">OK</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sign-In Modal (for new device setup) -->
+  <div id="cloud-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Sign In with Cloud User ID</h3>
+      <p>Enter your Supabase project details and User ID / Password to download your encrypted vault to this device.</p>
+      <form id="cloud-modal-form" novalidate>
+        <div class="field">
+          <label for="cm-url">Supabase Project URL</label>
+          <input id="cm-url" class="input no-icon" type="url" placeholder="https://xxxx.supabase.co" required />
+        </div>
+        <div class="field">
+          <label for="cm-key">Supabase Anon Key</label>
+          <input id="cm-key" class="input no-icon" type="password" placeholder="eyJhbGciOi..." required />
+        </div>
+        <div class="field">
+          <label for="cm-email">User ID (Email)</label>
+          <input id="cm-email" class="input no-icon" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="cm-pass">Cloud Account Password</label>
+          <input id="cm-pass" class="input no-icon" type="password" placeholder="Your account password" required />
+        </div>
+        <p id="cm-error" class="auth-error hidden" style="margin-bottom:8px"></p>
+        <div class="modal-actions">
+          <button id="cm-cancel-btn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+          <button id="cm-submit-btn" type="submit" class="btn btn-primary btn-sm">Sign In &amp; Restore Vault</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1983,7 +2144,8 @@
         memoryFallback: false,
         memMeta: {},
         memItems: {},
-        pickingFile: false
+        pickingFile: false,
+        cloud: { url: "", key: "", token: "", userId: "", email: "", syncing: false }
       };
 
       const el = (id) => document.getElementById(id);
@@ -2539,6 +2701,228 @@
         }
       }
 
+      // ---- Cloud Account Sync (Supabase REST + Storage, zero external SDKs) ----
+      function loadCloudState() {
+        state.cloud.url = (getPref("cloud_url", "") || "").replace(/\/+$/, "");
+        state.cloud.key = getPref("cloud_key", "") || "";
+        state.cloud.token = getPref("cloud_token", "") || "";
+        state.cloud.userId = getPref("cloud_uid", "") || "";
+        state.cloud.email = getPref("cloud_email", "") || "";
+        syncCloudUI();
+      }
+
+      function saveCloudState() {
+        savePref("cloud_url", state.cloud.url);
+        savePref("cloud_key", state.cloud.key);
+        savePref("cloud_token", state.cloud.token);
+        savePref("cloud_uid", state.cloud.userId);
+        savePref("cloud_email", state.cloud.email);
+        syncCloudUI();
+      }
+
+      function syncCloudUI() {
+        const badge = el("cloud-status-badge");
+        const connected = Boolean(state.cloud.url && state.cloud.key && state.cloud.token && state.cloud.userId);
+        if (badge) {
+          badge.classList.toggle("online", connected);
+          badge.textContent = state.cloud.syncing
+            ? "Syncing…"
+            : (connected ? ("Connected: " + (state.cloud.email || "Cloud")) : "Not Connected");
+        }
+        const urlIn = el("cloud-url");
+        const keyIn = el("cloud-key");
+        const emIn = el("cloud-email");
+        if (urlIn && !urlIn.value && state.cloud.url) urlIn.value = state.cloud.url;
+        if (keyIn && !keyIn.value && state.cloud.key) keyIn.value = state.cloud.key;
+        if (emIn && !emIn.value && state.cloud.email) emIn.value = state.cloud.email;
+
+        if (el("cloud-sync-btn")) el("cloud-sync-btn").classList.toggle("hidden", !connected);
+        if (el("cloud-logout-btn")) el("cloud-logout-btn").classList.toggle("hidden", !connected);
+      }
+
+      function cloudHeaders(extra = {}) {
+        return {
+          apikey: state.cloud.key,
+          Authorization: "Bearer " + (state.cloud.token || state.cloud.key),
+          ...extra
+        };
+      }
+
+      async function cloudAuth(mode, url, key, email, password) {
+        const cleanUrl = (url || "").trim().replace(/\/+$/, "");
+        if (!cleanUrl.startsWith("https://")) throw new Error("Project URL must start with https://");
+        if (!key || !email || !password) throw new Error("Fill in Project URL, Anon Key, User ID (email), and Password.");
+
+        const endpoint = mode === "signup"
+          ? `${cleanUrl}/auth/v1/signup`
+          : `${cleanUrl}/auth/v1/token?grant_type=password`;
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { apikey: key, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error_description || data.msg || data.message || "Authentication failed.");
+        }
+        if (mode === "signup" && !data.access_token) {
+          return { needsConfirm: true };
+        }
+        state.cloud.url = cleanUrl;
+        state.cloud.key = key.trim();
+        state.cloud.token = data.access_token;
+        state.cloud.userId = data.user?.id || "";
+        state.cloud.email = data.user?.email || email.trim();
+        saveCloudState();
+        return { ok: true };
+      }
+
+      async function cloudUploadConfig() {
+        if (!state.cloud.token || !state.config) return;
+        await fetch(`${state.cloud.url}/rest/v1/vault_configs?on_conflict=user_id`, {
+          method: "POST",
+          headers: cloudHeaders({
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates"
+          }),
+          body: JSON.stringify({
+            user_id: state.cloud.userId,
+            config: state.config,
+            updated_at: new Date().toISOString()
+          })
+        });
+      }
+
+      async function cloudFetchConfig() {
+        const res = await fetch(
+          `${state.cloud.url}/rest/v1/vault_configs?user_id=eq.${encodeURIComponent(state.cloud.userId)}&select=config`,
+          { headers: cloudHeaders() }
+        );
+        if (!res.ok) return null;
+        const rows = await res.json().catch(() => []);
+        return rows && rows[0] ? rows[0].config : null;
+      }
+
+      async function cloudUploadItem(rec) {
+        if (!state.cloud.token || !state.cloud.userId) return;
+        const uid = state.cloud.userId;
+        const dataPath = `${uid}/${rec.id}.bin`;
+        await fetch(`${state.cloud.url}/storage/v1/object/vault-files/${dataPath}`, {
+          method: "POST",
+          headers: cloudHeaders({ "Content-Type": "application/octet-stream", "x-upsert": "true" }),
+          body: rec.encData
+        });
+        if (rec.encThumb && rec.thumbIv) {
+          const tPath = `${uid}/${rec.id}.thumb`;
+          await fetch(`${state.cloud.url}/storage/v1/object/vault-files/${tPath}`, {
+            method: "POST",
+            headers: cloudHeaders({ "Content-Type": "application/octet-stream", "x-upsert": "true" }),
+            body: rec.encThumb
+          });
+        }
+        await fetch(`${state.cloud.url}/rest/v1/vault_items?on_conflict=id`, {
+          method: "POST",
+          headers: cloudHeaders({
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates"
+          }),
+          body: JSON.stringify({
+            id: rec.id,
+            user_id: uid,
+            meta_iv: rec.metaIv,
+            enc_meta: rec.encMeta,
+            data_iv: rec.dataIv,
+            thumb_iv: rec.thumbIv || null,
+            has_thumb: Boolean(rec.encThumb && rec.thumbIv)
+          })
+        });
+      }
+
+      async function cloudDeleteItem(id) {
+        if (!state.cloud.token || !state.cloud.userId) return;
+        const uid = state.cloud.userId;
+        await fetch(`${state.cloud.url}/rest/v1/vault_items?id=eq.${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: cloudHeaders()
+        }).catch(() => {});
+        await fetch(`${state.cloud.url}/storage/v1/object/vault-files`, {
+          method: "DELETE",
+          headers: cloudHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ prefixes: [`${uid}/${id}.bin`, `${uid}/${id}.thumb`] })
+        }).catch(() => {});
+      }
+
+      async function cloudSyncNow(silent = false) {
+        if (!state.cloud.token || !state.cloud.userId || !state.dek) return;
+        state.cloud.syncing = true;
+        syncCloudUI();
+        try {
+          await cloudUploadConfig();
+
+          // 1. Push any local items missing on cloud
+          const listRes = await fetch(
+            `${state.cloud.url}/rest/v1/vault_items?user_id=eq.${encodeURIComponent(state.cloud.userId)}&select=*`,
+            { headers: cloudHeaders() }
+          );
+          if (!listRes.ok) throw new Error("Failed to read cloud vault list.");
+          const remoteRows = await listRes.json();
+          const remoteIds = new Set(remoteRows.map((r) => r.id));
+
+          const localRecords = await dbGetAllItems();
+          const localIds = new Set(localRecords.map((r) => r.id));
+
+          for (const rec of localRecords) {
+            if (!remoteIds.has(rec.id)) {
+              await cloudUploadItem(rec);
+            }
+          }
+
+          // 2. Pull any remote items missing locally
+          let pulled = 0;
+          for (const row of remoteRows) {
+            if (localIds.has(row.id)) continue;
+            const binRes = await fetch(
+              `${state.cloud.url}/storage/v1/object/authenticated/vault-files/${state.cloud.userId}/${row.id}.bin`,
+              { headers: cloudHeaders() }
+            );
+            if (!binRes.ok) continue;
+            const encData = await binRes.arrayBuffer();
+
+            let encThumb = null;
+            if (row.has_thumb && row.thumb_iv) {
+              const tRes = await fetch(
+                `${state.cloud.url}/storage/v1/object/authenticated/vault-files/${state.cloud.userId}/${row.id}.thumb`,
+                { headers: cloudHeaders() }
+              );
+              if (tRes.ok) encThumb = await tRes.arrayBuffer();
+            }
+
+            const newRec = {
+              id: row.id,
+              metaIv: row.meta_iv,
+              encMeta: row.enc_meta,
+              dataIv: row.data_iv,
+              encData,
+              thumbIv: row.thumb_iv || null,
+              encThumb
+            };
+            await dbPutItem(newRec);
+            pulled++;
+          }
+
+          if (pulled > 0) {
+            await enterVault();
+          }
+          if (!silent) toast(pulled > 0 ? `Synced! Downloaded ${pulled} new file${pulled === 1 ? "" : "s"}.` : "Cloud vault is up to date.", "success");
+        } catch (err) {
+          if (!silent) toast("Cloud sync failed: " + (err.message || "Check connection & keys."), "error");
+        } finally {
+          state.cloud.syncing = false;
+          syncCloudUI();
+        }
+      }
+
       async function handleSetup(e) {
         e.preventDefault();
         const pw = el("setup-password").value;
@@ -2687,6 +3071,9 @@
         showScreen("app");
         setTab("all");
         updateCounts();
+        if (state.cloud.token && state.cloud.userId) {
+          cloudSyncNow(true).catch(() => {});
+        }
         if (state.memoryFallback) {
           toast("Persistent storage is blocked in this browser — files will only stay for this session.", "error");
         }
@@ -2748,6 +3135,18 @@
               thumbIv,
               encThumb
             });
+
+            if (state.cloud.token && state.cloud.userId) {
+              cloudUploadItem({
+                id,
+                metaIv: encMeta.iv,
+                encMeta: encMeta.data,
+                dataIv: encData.iv,
+                encData: encData.data,
+                thumbIv,
+                encThumb
+              }).catch(() => {});
+            }
 
             state.items.unshift({
               ...metaObj,
@@ -3091,6 +3490,9 @@
 
           if (removeAfter) {
             await dbDeleteItem(id);
+            if (state.cloud.token && state.cloud.userId) {
+              cloudDeleteItem(id).catch(() => {});
+            }
             if (state.thumbUrls[id]) {
               try { URL.revokeObjectURL(state.thumbUrls[id]); } catch (_) {}
               delete state.thumbUrls[id];
@@ -3119,6 +3521,9 @@
         });
         if (!ok) return;
         await dbDeleteItem(id);
+        if (state.cloud.token && state.cloud.userId) {
+          cloudDeleteItem(id).catch(() => {});
+        }
         if (state.thumbUrls[id]) {
           try { URL.revokeObjectURL(state.thumbUrls[id]); } catch (_) {}
           delete state.thumbUrls[id];
@@ -3270,6 +3675,9 @@
           };
 
           await dbSetMeta("config", state.config);
+          if (state.cloud.token && state.cloud.userId) {
+            cloudUploadConfig().catch(() => {});
+          }
           el("change-pw-form").reset();
           toast("Master password updated!", "success");
         } catch (_) {
@@ -3377,6 +3785,84 @@
         el("setup-form").addEventListener("submit", handleSetup);
         el("unlock-form").addEventListener("submit", handleUnlock);
         el("bio-unlock-btn").addEventListener("click", handleBiometricUnlock);
+        el("setup-cloud-btn").addEventListener("click", () => {
+          el("cm-url").value = state.cloud.url || "";
+          el("cm-key").value = state.cloud.key || "";
+          el("cm-email").value = state.cloud.email || "";
+          el("cm-pass").value = "";
+          el("cm-error").classList.add("hidden");
+          el("cloud-modal-backdrop").classList.remove("hidden");
+        });
+        el("cm-cancel-btn").addEventListener("click", () => el("cloud-modal-backdrop").classList.add("hidden"));
+        el("cloud-modal-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const errEl = el("cm-error");
+          errEl.classList.add("hidden");
+          const btn = el("cm-submit-btn");
+          btn.disabled = true;
+          btn.textContent = "Signing in…";
+          try {
+            await cloudAuth("login", el("cm-url").value, el("cm-key").value, el("cm-email").value, el("cm-pass").value);
+            const remoteCfg = await cloudFetchConfig();
+            if (!remoteCfg) {
+              throw new Error("No vault found on this cloud account yet. Create a vault first.");
+            }
+            await dbSetMeta("config", remoteCfg);
+            state.config = remoteCfg;
+            el("cloud-modal-backdrop").classList.add("hidden");
+            showScreen("unlock");
+            toast("Cloud account connected! Enter your Master Password to unlock & sync files.", "success");
+          } catch (err) {
+            errEl.textContent = err.message || "Could not sign in.";
+            errEl.classList.remove("hidden");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Sign In & Restore Vault";
+          }
+        });
+        el("cloud-login-btn").addEventListener("click", async () => {
+          try {
+            await cloudAuth("login", el("cloud-url").value, el("cloud-key").value, el("cloud-email").value, el("cloud-pass").value);
+            toast("Signed in to Cloud Sync!", "success");
+            await cloudSyncNow(false);
+          } catch (err) {
+            toast(err.message || "Sign in failed.", "error");
+          }
+        });
+        el("cloud-signup-btn").addEventListener("click", async () => {
+          try {
+            const res = await cloudAuth("signup", el("cloud-url").value, el("cloud-key").value, el("cloud-email").value, el("cloud-pass").value);
+            if (res.needsConfirm) {
+              toast("Account created! Check your email to confirm, then tap Sign In & Sync.", "info");
+            } else {
+              toast("Cloud account created & syncing!", "success");
+              await cloudSyncNow(false);
+            }
+          } catch (err) {
+            toast(err.message || "Sign up failed.", "error");
+          }
+        });
+        el("cloud-sync-btn").addEventListener("click", () => cloudSyncNow(false));
+        el("cloud-logout-btn").addEventListener("click", () => {
+          state.cloud.token = "";
+          state.cloud.userId = "";
+          saveCloudState();
+          toast("Signed out of Cloud Sync. Local files stay safe.", "info");
+        });
+        el("copy-sql-btn").addEventListener("click", () => {
+          const text = el("cloud-sql").textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => toast("SQL copied!", "success")).catch(() => {});
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+            toast("SQL copied!", "success");
+          }
+        });
         el("setup-import-btn").addEventListener("click", () => el("backup-import-input").click());
 
         el("show-hint-btn").addEventListener("click", () => {
@@ -3530,6 +4016,7 @@
           toast("This browser does not support secure encryption. Please use Chrome or Safari.", "error");
         }
 
+        loadCloudState();
         state.db = await openDB();
         state.config = await dbGetMeta("config");
 

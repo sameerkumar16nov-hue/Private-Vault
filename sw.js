@@ -1,4 +1,4 @@
-const CACHE_NAME = "private-vault-v1";
+const CACHE_NAME = "private-vault-v2";
 const ASSETS = [
   "./",
   "./index.html",
